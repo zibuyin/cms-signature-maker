@@ -1,287 +1,126 @@
 <!doctype html>
 <html lang="en">
+
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Signature maker</title>
-<!--
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Signature maker</title>
+  <!--
   One file, no install. Fill in your organisation, then yourself, hit "Copy signature"
   and paste it into your email settings.
 
   The signature is table markup with every style inline, because Gmail strips <style> blocks.
   A logo must be a web address: mail can't read files from your computer.
 -->
-<style>
-  :root {
-    --bg: #f6f7f9; --fg: #1f2937; --muted: #6b7280; --panel: #fff; --ring: #e5e7eb;
-    --accent: #2563eb; --ok: #15803d; --mono-bg: #111827; --mono-fg: #e5e7eb;
-    --radius: 14px;
-  }
-  * { margin: 0; box-sizing: border-box; }
-  body { min-height: 100svh; padding: clamp(20px, 5vw, 48px) 20px 64px; font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--fg); background: var(--bg); }
-  .wrap { max-width: 860px; margin: 0 auto; display: grid; gap: 22px; }
-  h1 { font-size: clamp(1.7rem, 5vw, 2.3rem); line-height: 1.1; }
-  h1 + p { color: var(--muted); margin-top: 8px; max-width: 56ch; }
-  h2 { font-size: 1.1rem; margin-bottom: 12px; }
-  h3 { font-size: 0.95rem; margin-bottom: 8px; }
-  .panel { padding: 20px; border-radius: var(--radius); background: var(--panel); box-shadow: 0 0 0 1px var(--ring); }
-  .hint { color: var(--muted); font-size: 0.9rem; margin: -6px 0 14px; }
-  .fields { display: grid; gap: 14px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  label { display: grid; gap: 6px; font-size: 0.9rem; color: var(--muted); }
-  label small { opacity: 0.75; }
-  input, select { padding: 10px 12px; border: 1px solid var(--ring); border-radius: 10px; background: #fff; color: var(--fg); font: inherit; width: 100%; }
-  input[type="color"] { padding: 3px; height: 44px; cursor: pointer; }
-  input:focus-visible, select:focus-visible, button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-  .wide { grid-column: 1 / -1; }
-  @media (max-width: 620px) { .fields { grid-template-columns: 1fr; } }
-  .preview { padding: 26px; border-radius: var(--radius); background: #fff; overflow-x: auto; box-shadow: 0 0 0 1px var(--ring); }
-  .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 14px; }
-  button { padding: 10px 20px; border: 0; border-radius: 999px; background: var(--accent); color: #fff; cursor: pointer; font: 600 0.95rem system-ui, sans-serif; }
-  button.ghost { background: transparent; color: var(--fg); box-shadow: inset 0 0 0 1px var(--ring); }
-  .said { font-size: 0.9rem; color: var(--ok); }
-  textarea { width: 100%; min-height: 190px; margin-top: 12px; padding: 14px; border: 0; border-radius: 12px; background: var(--mono-bg); color: var(--mono-fg); font: 0.8rem/1.5 ui-monospace, SFMono-Regular, Menlo, monospace; }
-  ol { margin: 0 0 14px; padding-left: 1.2rem; display: grid; gap: 6px; color: var(--muted); font-size: 0.95rem; }
-  ol b { color: var(--fg); font-weight: 600; }
-  code { padding: 1px 6px; border-radius: 6px; background: #eef0f3; font-size: 0.85em; }
-</style>
+  <link rel="stylesheet" href="./style.css">
+  <script src="./script.js" defer></script>
+
 </head>
+
 <body>
-<div class="wrap">
-  <header>
-    <h1>Signature maker</h1>
-    <p>Make an email signature in a minute. Fill in your organisation once, then your details, copy, and paste it into your email. Share the link with your team so everyone gets the same one.</p>
-  </header>
 
-  <section class="panel">
-    <h2>Organisation</h2>
-    <p class="hint">Same for everyone on your team.</p>
-    <div class="fields">
-      <label>Name<input id="org" placeholder="Acme Inc." autocomplete="organization" /></label>
-      <label>Website<input id="site" placeholder="https://example.com" /></label>
-      <label class="wide">One-line description <small>(optional)</small><input id="line" placeholder="Making great things since 2020" /></label>
-      <label class="wide">Logo address <small>(optional, a link to a PNG or JPG on the web)</small><input id="logoUrl" placeholder="https://example.com/logo.png" /></label>
-      <label>Extra link, name <small>(optional)</small><input id="extraLabel" placeholder="LinkedIn" /></label>
-      <label>Extra link, address<input id="extraUrl" placeholder="https://linkedin.com/company/…" /></label>
-      <label class="wide">Small line at the bottom <small>(optional)</small><input id="foot" placeholder="Registered in England, no. 123456" /></label>
-    </div>
-  </section>
+  <div class="wrap">
+    <header>
+      <h1>CMS Signature maker</h1>
+      <p>Make an email signature for your CMS email address!</p>
+    </header>
 
-  <section class="panel">
-    <h2>You</h2>
-    <div class="fields">
-      <label>Full name<input id="name" placeholder="Your name" autocomplete="name" /></label>
-      <label>Role <small>(optional)</small><input id="role" placeholder="Designer" /></label>
-      <label>Email<input id="email" type="email" placeholder="you@example.com" autocomplete="email" /></label>
-      <label>Phone <small>(optional)</small><input id="phone" placeholder="+1 555 123 4567" /></label>
-    </div>
-  </section>
+    <section class="panel" hidden>
+      <h2>Organisation</h2>
+      <p class="hint">Same for everyone on your team.</p>
+      <div class="fields">
+        <label>Name<input id="org" value="Cambridge Maths School" placeholder="" autocomplete="organization" /></label>
+        <label>Website<input id="site" value="https://cms.tela.org.uk" placeholder="https://example.com" /></label>
+        <label class="wide">One-line description <small>(optional)</small><input id="line" value=""
+            placeholder="" /></label>
+        <label class="wide">Logo address <small>(optional, a link to a PNG or JPG on the web)</small><input id="logoUrl"
+            value="https://cms.tela.org.uk/wp-content/uploads/2024/07/cms-crest.png"
+            placeholder="https://example.com/logo.png" /></label>
 
-  <section class="panel">
-    <h2>Look</h2>
-    <div class="fields">
-      <label>Layout
-        <select id="layout">
-          <option value="logo">Logo beside the text</option>
-          <option value="card">Card with the logo on the right</option>
-          <option value="plain">No picture</option>
-        </select>
-      </label>
-      <label>Size
-        <select id="size">
-          <option value="compact">Compact, 440px wide</option>
-          <option value="large">Large, 600px wide</option>
-        </select>
-      </label>
-      <label>Accent colour<input id="accent" type="color" value="#2563eb" /></label>
-      <label>Name colour<input id="nameColor" type="color" value="#111827" /></label>
-      <label class="wide">Card colour <small>(only the “card” layout)</small><input id="cardBg" type="color" value="#f3f4f6" /></label>
-    </div>
-  </section>
+        <label class="wide">Small line at the bottom <small>(optional)</small><input id="foot"
+            value="Nuture Passion • Shape Future Learners • Encourage Curiosity"
+            placeholder="Nuture Passion • Shape Future Learners • Encourage Curiosity" /></label>
+      </div>
+    </section>
 
-  <section>
-    <h2>Preview</h2>
-    <div class="preview"><div id="sig"></div></div>
-    <div class="row">
-      <button id="copy">Copy signature</button>
-      <button class="ghost" id="showhtml">Show the HTML</button>
-      <button class="ghost" id="reset">Start over</button>
-      <span class="said" id="said" role="status"></span>
-    </div>
-    <textarea id="html" hidden readonly></textarea>
-  </section>
+    <section class="panel">
+      <h2>You</h2>
+      <div class="fields">
+        <label>Full name<input id="name" value="" placeholder="Your name" autocomplete="name" /></label>
+        <label>Role<input id="role" value="Student" placeholder="Student" required /></label>
+        <label>Email<input id="email" type="email" value="" placeholder="21jsmith@cms.tela.org.uk"
+            autocomplete="email" /></label>
+        <label>Phone <small>(optional)</small><input id="phone" value="" placeholder="07123456789" /></label>
+        <label>Extra link, address (optional)<input id="extraUrl" value=""
+            placeholder="https://your-page.com" /></label>
+        <label>Extra link, display text<small>(optional)</small><input id="extraLabel" value=""
+            placeholder="My personal page" /></label>
+      </div>
+    </section>
 
-  <section class="panel">
-    <h2>Putting it in your email</h2>
-    <h3>Gmail</h3>
-    <ol>
-      <li><b>Copy signature</b>, then open Gmail, then <code>Settings</code>, then <code>See all settings</code>.</li>
-      <li>Scroll to <b>Signature</b>, press <code>Create new</code> and name it.</li>
-      <li>Click into the box and paste. The picture and colours come with it.</li>
-      <li>Under <b>Signature defaults</b>, choose it for new emails and replies, then <b>Save changes</b> at the bottom.</li>
-    </ol>
-    <h3>Apple Mail, Outlook and others</h3>
-    <ol>
-      <li>Open the signature settings of your mail app and paste into the signature box.</li>
-      <li>If the picture doesn’t show, use “Show the HTML” and paste it into an HTML signature option if your app has one.</li>
-    </ol>
-  </section>
-</div>
+    <section class="panel">
+      <h2>Look</h2>
+      <div class="fields">
+        <label>Layout
+          <select id="layout">
+            <option value="logo">Logo beside the text</option>
+            <option value="card">Card with the logo on the right</option>
+            <option value="plain">No picture</option>
+          </select>
+        </label>
+        <label>Size
+          <select id="size">
+            <option value="compact">Compact, 440px wide</option>
+            <option value="large">Large, 600px wide</option>
+          </select>
+        </label>
+        <label>Accent colour<input id="accent" type="color" value="#673AB7" /></label>
+        <label>Name colour<input id="nameColor" type="color" value="#111827" /></label>
+        <label class="wide">Card colour <small>(only the “card” layout)</small><input id="cardBg" type="color"
+            value="#f3f4f6" /></label>
+      </div>
+    </section>
 
-<script>
-const FIELDS = ["org","site","line","logoUrl","extraLabel","extraUrl","foot","name","role","email","phone","layout","size","accent","nameColor","cardBg"]
+    <section>
+      <h2>Preview</h2>
+      <div class="preview">
+        <div id="sig"></div>
+      </div>
+      <div class="row">
+        <button id="copy">Copy signature</button>
+        <button class="ghost" id="showhtml">Show the HTML</button>
+        <button class="ghost" id="reset">Start over</button>
+        <span class="said" id="said" role="status"></span>
+      </div>
+      <textarea id="html" hidden readonly></textarea>
+    </section>
 
-const SIZES = {
-  compact: { w: 440, body: 12, name: 15, logo: 96,  rule: 3, gap: 8,  pad: "11px 14px 12px" },
-  large:   { w: 600, body: 13, name: 17, logo: 130, rule: 4, gap: 12, pad: "16px 20px 18px" },
-}
+    <section class="panel">
+      <h2>Putting it in your email</h2>
+      <h3><a href="https://support.google.com/mail/answer/8395?hl=en" target="_blank" rel="noopener">Gmail
+          instructions</a></h3>
+      <ol>
+        <li><b>Copy signature</b>, then open Gmail, then <code>Settings</code>, then <code>See all settings</code>.</li>
+        <li>Scroll to <b>Signature</b>, press <code>Create new</code> and name it.</li>
+        <li>Click into the box and paste. The picture and colours come with it.</li>
+        <li>Under <b>Signature defaults</b>, choose it for new emails and replies, then <b>Save changes</b> at the
+          bottom.</li>
+      </ol>
+      <b><a href="https://support.apple.com/guide/mail/create-and-use-email-signatures-mlhlp1138/mac" target="_blank"
+          rel="noopener">Apple Mail instructions</a></b>
+      <br />
+      <div style="height: 15px;" class="padding"></div>
+      <b><a href="https://support.microsoft.com/en-us/outlook/mail/how-to-add-and-change-an-email-signature-in-outlook"
+          target="_blank" rel="noopener">Outlook instructions</a></b>
+    </section>
 
-const $ = (id) => document.getElementById(id)
-const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;")
-// colours come from <input type=color>, but a saved value could be anything
-const hex = (v, fallback) => (/^#[0-9a-f]{6}$/i.test(v) ? v : fallback)
-// only web addresses become links or pictures; anything else (javascript:, data:) is dropped
-const url = (v) => {
-  v = v.trim()
-  if (!v) return ""
-  if (!/^[a-z][a-z0-9+.-]*:/i.test(v)) v = "https://" + v
-  return /^https?:\/\//i.test(v) ? v : ""
-}
-const shown = (u) => u.replace(/^https?:\/\//i, "").replace(/\/$/, "")
+    <footer aria-label="Contributors">
+      <small>Edited by: <a href="https://github.com/zibuyin">Nathan
+          Yin</a><br />A fork of <a href="https://github.com/xa1w/signature-maker"> signature-maker</a> by <a
+          href="https://github.com/xa1w">Tom</a></small>
+    </footer>
+  </div>
 
-const build = () => {
-  const v = Object.fromEntries(FIELDS.map((id) => [id, $(id).value]))
-  const org = esc(v.org.trim())
-  const name = esc(v.name.trim() || "Your name")
-  const role = esc(v.role.trim())
-  const mail = esc(v.email.trim())
-  const phone = esc(v.phone.trim())
-  const accent = hex(v.accent, "#2563eb")
-  const nameColor = hex(v.nameColor, "#111827")
-  const cardBg = hex(v.cardBg, "#f3f4f6")
-  const site = url(v.site)
-  const extra = url(v.extraUrl)
-  const extraLabel = esc(v.extraLabel.trim() || (extra ? shown(extra) : ""))
-  const logo = url(v.logoUrl)
-  const line = esc(v.line.trim())
-  const foot = esc(v.foot.trim())
-  const s = SIZES[v.size] || SIZES.compact
-  // a picture layout with no picture falls back to plain
-  const layout = logo || v.layout === "plain" ? v.layout : "plain"
-
-  const link = (href, text) => `<a href="${esc(href)}" style="color:${nameColor};text-decoration:none">${text}</a>`
-  const contact = [
-    site ? link(site, esc(shown(site))) : "",
-    mail ? link("mailto:" + v.email.trim(), mail) : "",
-    phone,
-    extra ? link(extra, extraLabel) : "",
-  ].filter(Boolean).join('<span style="color:#9ca3af"> · </span>')
-
-  const roleLine = [role, org].filter(Boolean).join(" · ")
-  const open = `<table cellpadding="0" cellspacing="0" border="0" width="${s.w}" style="border-collapse:collapse;width:${s.w}px;max-width:100%;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;color:#374151;font-size:${s.body}px;line-height:1.45">`
-  const lines = `<div style="font-size:${s.name}px;font-weight:700;color:${nameColor}">${name}</div>
-        ${roleLine ? `<div style="color:#6b7280;padding-top:1px">${roleLine}</div>` : ""}
-        ${line ? `<div style="padding-top:${s.gap}px">${line}</div>` : ""}
-        ${contact ? `<div style="padding-top:${Math.round(s.gap / 2)}px">${contact}</div>` : ""}
-        ${foot ? `<div style="font-size:${s.body - 1}px;color:#9ca3af;padding-top:${s.gap}px">${foot}</div>` : ""}`
-  const img = (w) => `<img src="${esc(logo)}" width="${w}" alt="${org}" style="display:block;border:0;outline:none;height:auto;max-width:${w}px">`
-
-  // logo beside the text, with an accent rule between them
-  if (layout === "logo") {
-    return `${open}
-  <tr>
-    <td width="${s.logo}" style="width:${s.logo}px;padding-right:16px;vertical-align:top">
-      ${site ? `<a href="${esc(site)}">${img(s.logo)}</a>` : img(s.logo)}
-    </td>
-    <td style="vertical-align:top;border-left:3px solid ${accent};padding-left:16px">
-      ${lines}
-    </td>
-  </tr>
-</table>`
-  }
-
-  if (layout === "plain") {
-    return `${open}
-  <tr>
-    <td style="border-left:3px solid ${accent};padding-left:14px">
-      ${lines}
-    </td>
-  </tr>
-</table>`
-  }
-
-  // card: text on a coloured panel, logo on its right edge
-  const lw = Math.round(s.logo * 0.7)
-  return `${open}
-  <tr>
-    <td bgcolor="${cardBg}" style="background-color:${cardBg};border-bottom:${s.rule}px solid ${accent};padding:${s.pad}">
-      <table cellpadding="0" cellspacing="0" border="0" width="100%" style="border-collapse:collapse">
-        <tr>
-          <td style="vertical-align:top">${lines}</td>
-          <td width="${lw}" style="width:${lw}px;vertical-align:middle;padding-left:12px">${img(lw)}</td>
-        </tr>
-      </table>
-    </td>
-  </tr>
-</table>`
-}
-
-// remember what people typed, in this browser only
-const KEY = "signature-maker-v1"
-const load = () => {
-  try { return JSON.parse(localStorage.getItem(KEY)) || {} } catch { return {} }
-}
-const save = () => {
-  try { localStorage.setItem(KEY, JSON.stringify(Object.fromEntries(FIELDS.map((id) => [id, $(id).value])))) } catch {}
-}
-
-const saved = load()
-for (const id of FIELDS) if (typeof saved[id] === "string") $(id).value = saved[id]
-
-const render = () => {
-  const html = build()
-  $("sig").innerHTML = html
-  $("html").value = html
-  save()
-}
-FIELDS.forEach((id) => $(id).addEventListener("input", render))
-render()
-
-const say = (msg) => {
-  $("said").textContent = msg
-  setTimeout(() => ($("said").textContent = ""), 3000)
-}
-
-$("copy").addEventListener("click", async () => {
-  const html = build()
-  try {
-    await navigator.clipboard.write([
-      new ClipboardItem({
-        "text/html": new Blob([html], { type: "text/html" }),
-        "text/plain": new Blob([$("sig").innerText], { type: "text/plain" }),
-      }),
-    ])
-    say("Copied. Now paste it into your email settings.")
-  } catch {
-    // Safari or anything without the async clipboard: select and copy by hand
-    const r = document.createRange()
-    r.selectNodeContents($("sig"))
-    const sel = getSelection()
-    sel.removeAllRanges()
-    sel.addRange(r)
-    say(document.execCommand("copy") ? "Copied. Now paste it into your email settings." : "Press Ctrl or ⌘ + C now.")
-  }
-})
-
-$("showhtml").addEventListener("click", () => {
-  $("html").hidden = !$("html").hidden
-  if (!$("html").hidden) $("html").select()
-})
-
-$("reset").addEventListener("click", () => {
-  if (!confirm("Clear everything you typed?")) return
-  try { localStorage.removeItem(KEY) } catch {}
-  location.reload()
-})
-</script>
 </body>
+
 </html>
